@@ -8,9 +8,11 @@ targets:
     type: application
     platform: iOS
     sources:
-      - App
+      - path: .
+        includes:
+          - "*.swift"
     info:
-      path: App/Info.plist
+      path: Info.plist
       properties:
         CFBundleDisplayName: 打卡提醒
         UILaunchScreen: {}
