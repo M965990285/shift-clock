@@ -123,6 +123,10 @@ final class ScheduleStore: ObservableObject {
         rescheduleNotifications()
     }
 
+    func sendTestNotification() {
+        NotificationManager.sendTestNotification()
+    }
+
     func rescheduleNotifications() {
         NotificationManager.reschedule(shifts: shifts,
                                        records: records,

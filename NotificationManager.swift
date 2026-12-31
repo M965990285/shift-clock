@@ -23,6 +23,20 @@ enum NotificationManager {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
+    /// 首页「测试通知」按钮：5 秒后发一条测试通知，
+    /// 用来验证通知权限、横幅和声音都正常。
+    static func sendTestNotification() {
+        let content = UNMutableNotificationContent()
+        content.title = "打卡提醒 · 测试通知"
+        content.body = "收到这条就说明通知正常，上下班提醒会准时到 ✅"
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+        let request = UNNotificationRequest(identifier: "test-notification",
+                                            content: content,
+                                            trigger: trigger)
+        UNUserNotificationCenter.current().add(request)
+    }
+
     /// 重新排布全部本地通知。
     ///
     /// iOS 只允许一个 App 最多挂 64 条待发通知，所以这里按时间顺序
@@ -113,17 +127,21 @@ enum NotificationManager {
             .sorted { $0.date < $1.date }
             .prefix(60)
 
-        center.removeAllPendingNotificationRequests()
-        for item in upcoming {
-            let content = UNMutableNotificationContent()
-            content.title = item.title
-            content.body = item.body
-            content.sound = .default
-            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second],
-                                                     from: item.date)
-            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            let request = UNNotificationRequest(identifier: item.id, content: content, trigger: trigger)
-            center.add(request)
+        // 清掉旧排班通知再重排，但保留刚发的测试通知
+        center.getPendingNotificationRequests { pending in
+            let staleIDs = pending.map(\.identifier).filter { $0 != "test-notification" }
+            center.removePendingNotificationRequests(withIdentifiers: staleIDs)
+            for item in upcoming {
+                let content = UNMutableNotificationContent()
+                content.title = item.title
+                content.body = item.body
+                content.sound = .default
+                let components = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second],
+                                                         from: item.date)
+                let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+                let request = UNNotificationRequest(identifier: item.id, content: content, trigger: trigger)
+                center.add(request)
+            }
         }
     }
 }

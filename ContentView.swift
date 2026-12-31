@@ -24,6 +24,7 @@ struct ContentView: View {
 struct TodayView: View {
     @EnvironmentObject private var store: ScheduleStore
     @Binding var selectedTab: Int
+    @State private var testSent = false
 
     var body: some View {
         NavigationStack {
@@ -37,6 +38,7 @@ struct TodayView: View {
                     }
                     activeShiftCard
                     tomorrowCard
+                    testNotificationCard
                 }
                 .padding()
             }
@@ -207,6 +209,30 @@ struct TodayView: View {
             return "还有 \(hours) 小时 \(minutes) 分钟，我会提前 15 分钟提醒你。"
         }
         return "还有 \(minutes) 分钟，我会提前 15 分钟提醒你。"
+    }
+
+    private var testNotificationCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("验证通知", systemImage: "bell.badge")
+                .font(.headline)
+            Text(testSent
+                 ? "测试通知已发出，5 秒内应该收到。没收到就检查系统设置里本 App 的通知权限。"
+                 : "点下面按钮，5 秒后会收到一条测试通知，验证提醒能正常到达。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Button {
+                store.sendTestNotification()
+                testSent = true
+            } label: {
+                Label("发送测试通知", systemImage: "paperplane.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20))
     }
 
     @ViewBuilder

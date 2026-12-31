@@ -1,9 +1,25 @@
 import SwiftUI
+import UserNotifications
+
+/// App 在前台时也弹出通知横幅并响铃，
+/// 这样测试通知和打卡提醒在打开 App 时也能看到。
+final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async
+        -> UNNotificationPresentationOptions {
+        [.banner, .sound, .badge]
+    }
+}
 
 @main
 struct ShiftClockReminderApp: App {
     @StateObject private var store = ScheduleStore()
     @Environment(\.scenePhase) private var scenePhase
+    private let presenter = NotificationPresenter()
+
+    init() {
+        UNUserNotificationCenter.current().delegate = presenter
+    }
 
     var body: some Scene {
         WindowGroup {
